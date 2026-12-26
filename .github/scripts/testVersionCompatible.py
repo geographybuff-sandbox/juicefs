@@ -482,7 +482,7 @@ class JuicefsMachine(RuleBasedStateMachine):
         fsrand.randomize()
 
     # @rule()
-    @precondition(lambda self: self.mounted )
+    # @precondition(lambda self: self.mounted )
     def write_rand_files_and_compare(self):
         start = time.time()
         assume(not is_readonly(f'{JuicefsMachine.MOUNT_POINT}'))
@@ -553,7 +553,7 @@ class JuicefsMachine(RuleBasedStateMachine):
     #  small_file_size=st.integers(min_value=1, max_value=256),
     #  small_file_count=st.integers(min_value=100, max_value=256), 
     #  threads=st.integers(min_value=1, max_value=100))
-    @precondition(lambda self: self.mounted and False)
+    # @precondition(lambda self: self.mounted and False)
     def bench(self, juicefs, block_size, big_file_size, small_file_size, small_file_count, threads):
         assume (self.greater_than_version_formatted(juicefs))
         assert(os.path.exists(f'{JuicefsMachine.MOUNT_POINT}/.accesslog'))
