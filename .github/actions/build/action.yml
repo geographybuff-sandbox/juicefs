@@ -18,7 +18,7 @@ runs:
     - uses: actions/setup-go@v3
       with:
         go-version-file: go.mod
-        cache: true
+        cache: false
 
     - name: Use distro fusermount3
       if: runner.os == 'Linux'
