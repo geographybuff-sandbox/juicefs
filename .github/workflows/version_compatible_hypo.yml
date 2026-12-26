@@ -105,6 +105,7 @@ jobs:
           
       - name: Test
         timeout-minutes: 90
+        shell: bash
         run: |          
           export META=${{matrix.meta}}
           export STORAGE=${{matrix.storage}}
