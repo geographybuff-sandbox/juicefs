@@ -41,7 +41,7 @@ import random
     phases=[Phase.explicit, Phase.reuse, Phase.generate, Phase.target, Phase.shrink, Phase.explain])
 class JuicefsMachine(RuleBasedStateMachine):
     MIN_CLIENT_VERSIONS = ['0.0.1', '0.0.17','1.0.0-beta1', '1.0.0-rc1']
-    MAX_CLIENT_VERSIONS = ['1.2.0', '2.0.0']
+    MAX_CLIENT_VERSIONS = ['2.0.0', '3.0.0']
     JFS_BINS = ['./'+os.environ.get('OLD_JFS_BIN'), './'+os.environ.get('NEW_JFS_BIN')]
     meta_dict = {'redis':'redis://localhost/1', 'mysql':'mysql://root:root@(127.0.0.1)/test', 'postgres':'postgres://postgres:postgres@127.0.0.1:5432/test?sslmode=disable', \
         'tikv':'tikv://127.0.0.1:2379', 'badger':'badger://badger-data', 'mariadb': 'mysql://root:root@(127.0.0.1)/test', \
@@ -178,7 +178,10 @@ class JuicefsMachine(RuleBasedStateMachine):
         options.extend(['--inodes', str(inodes)])
         assert version.parse(min_client_version) <= version.parse(max_client_version)
         if run_cmd(f'{juicefs} config --help | grep min-client-version') == 0:
-            options.extend(['--min-client-version', min_client_version])
+            # lowering it is refused since https://github.com/juicedata/juicefs/pull/7285
+            current = get_setting(juicefs, JuicefsMachine.META_URL).get('MinClientVersion')
+            if not current or version.parse(min_client_version) >= version.parse(current):
+                options.extend(['--min-client-version', min_client_version])
         if run_cmd(f'{juicefs} config --help | grep max-client-version') == 0:
             options.extend(['--max-client-version', max_client_version])
         storage = get_storage(juicefs, JuicefsMachine.META_URL)
@@ -482,7 +485,7 @@ class JuicefsMachine(RuleBasedStateMachine):
         fsrand.randomize()
 
     # @rule()
-    @precondition(lambda self: self.mounted )
+    # @precondition(lambda self: self.mounted )
     def write_rand_files_and_compare(self):
         start = time.time()
         assume(not is_readonly(f'{JuicefsMachine.MOUNT_POINT}'))
@@ -553,7 +556,7 @@ class JuicefsMachine(RuleBasedStateMachine):
     #  small_file_size=st.integers(min_value=1, max_value=256),
     #  small_file_count=st.integers(min_value=100, max_value=256), 
     #  threads=st.integers(min_value=1, max_value=100))
-    @precondition(lambda self: self.mounted and False)
+    # @precondition(lambda self: self.mounted and False)
     def bench(self, juicefs, block_size, big_file_size, small_file_size, small_file_count, threads):
         assume (self.greater_than_version_formatted(juicefs))
         assert(os.path.exists(f'{JuicefsMachine.MOUNT_POINT}/.accesslog'))
